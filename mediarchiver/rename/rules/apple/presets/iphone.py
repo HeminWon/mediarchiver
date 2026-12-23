@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 from mediarchiver.rename.metadata import FileMetadataContext
 from mediarchiver.rename.naming import first_formatted_metadata_date, formatted_fps
@@ -17,8 +18,17 @@ class IPhonePreset:
         source_dir: str,
         context: FileMetadataContext,
         match_reasons: tuple[str, ...],
+        live_photo_context: FileMetadataContext | None = None,
     ) -> RenamePlanItem:
-        item = build_media_plan_item(source_dir, context)
+        if live_photo_context is None:
+            item = build_media_plan_item(source_dir, context)
+        else:
+            def build_live_photo_name(_context):
+                name, details = build_new_file_name(live_photo_context, live_photo=True)
+                details["live_photo_source"] = live_photo_context.file_path
+                return str(Path(name).with_suffix(context.extension)), details
+
+            item = build_standard_media_plan_item(source_dir, context, build_live_photo_name)
         item.details["rule_match"] = list(match_reasons)
         return item
 
@@ -30,11 +40,11 @@ def build_media_plan_item(source_dir: str, context: FileMetadataContext) -> Rena
     return build_standard_media_plan_item(source_dir, context, build_new_file_name)
 
 
-def build_new_file_name(context: FileMetadataContext):
+def build_new_file_name(context: FileMetadataContext, *, live_photo=False):
     date, date_source = format_required_date(context)
     device_unit, device_source = device_unit_from_metadata(context)
     original_id, original_id_source = fallback_original_id(context.file_path)
-    tech_tags = build_tech_tags(context)
+    tech_tags = build_tech_tags(context, live_photo=live_photo)
     parts = [date, device_unit]
     if tech_tags:
         parts.append(tech_tags)
@@ -86,14 +96,14 @@ def device_unit_from_metadata(context: FileMetadataContext):
     raise RenameRuleError("invalid_device_model", {"file_name": context.file_name})
 
 
-def build_tech_tags(context: FileMetadataContext):
+def build_tech_tags(context: FileMetadataContext, *, live_photo=False):
     tags = []
     metadata = context.exif_metadata or {}
     if is_selfie(metadata):
         tags.append("Selfie")
     if is_hdr(metadata):
         tags.append("HDR")
-    if context.is_live_photo_video or metadata.get("LivePhotoVideoIndex") is not None:
+    if live_photo or context.is_live_photo_video or metadata.get("LivePhotoVideoIndex") is not None:
         tags.append("LivePhoto")
     if context.is_video:
         tags.extend(video_tech_tags(context))

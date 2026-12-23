@@ -23,6 +23,7 @@ uv run --no-sync python -m mediarchiver --version
 ```bash
 just setup
 just check
+just test
 just install-wheel
 just uninstall-wheel
 just binary
@@ -30,7 +31,7 @@ just install-binary
 just uninstall-binary
 ```
 
-`just check` 目前只运行 lint；仓库暂时没有配置测试套件。
+`just check` 运行 lint；`just test` 运行标准库 unittest 回归测试。
 
 ## 构建
 
@@ -160,6 +161,11 @@ mediarchiver rename --list-rules
 
 规则粒度应该按“处理行为差异”划分，而不是单纯按设备分类机械拆分。当设备需要不同的匹配逻辑、元数据提取方式、命名规则、技术标签或 sidecar 配对方式时，应该拆成不同 rule；如果行为一致，并且设备名可以从 metadata 中获得，则保持一个更宽的 rule。比如 `apple:iphone` 可以覆盖多个 iPhone 型号，因为命名行为共享；而 `dji:pocket4p` 和 `sony:a7m4` 适合保持机型级 rule，因为它们的 metadata 字段、技术标签和 sidecar 约定不同。
 
+`apple:iphone` 会将同目录、同主文件名且有 Live Photo 元数据的唯一照片与 MOV 配对。
+如果两者都有 `ContentIdentifier`，其值必须一致；有多个候选照片或 MOV 时不自动配对。
+配对文件统一使用照片的拍摄时间、设备名、技术标签和原始编号，只保留各自扩展名，
+并补充 `LivePhoto` 标签。普通同名照片和视频、单独的视频仍按自身元数据命名。
+
 ## 归档
 
 Archive 逻辑位于：
@@ -187,6 +193,7 @@ Archive 应保持保守：
 
 ```bash
 just check
+just test
 uv run --no-sync python -m mediarchiver --help
 uv run --no-sync python -m mediarchiver rename --list-rules
 uv run --no-sync python -m mediarchiver archive --help

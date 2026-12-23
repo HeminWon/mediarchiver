@@ -12,6 +12,9 @@ setup:
 check:
     uv run --no-sync ruff check mediarchiver
 
+test:
+    uv run --no-sync python -m unittest discover -s tests -v
+
 build:
     rm -f dist/mediarchiver-*.whl dist/mediarchiver-*.tar.gz
     UV_CACHE_DIR="${TMPDIR:-/tmp}/mediarchiver-uv-cache" uv build
