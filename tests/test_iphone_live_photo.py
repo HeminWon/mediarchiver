@@ -115,7 +115,7 @@ class IPhoneLivePhotoTests(unittest.TestCase):
         items = self.build_items()
         self.assertEqual(
             Path(items["IMG_6660.MOV"].destination).name,
-            "20260314-093241_iPhone14Pro_1920x1440-29.63FPS-HEVC_6660.MOV",
+            "20260314-173240_iPhone14Pro_1920x1440-29.63FPS-HEVC_6660.MOV",
         )
 
     def test_ambiguous_image_pair_is_not_selected(self):
@@ -131,8 +131,54 @@ class IPhoneLivePhotoTests(unittest.TestCase):
         item = self.build_items()["IMG_6660.MOV"]
         self.assertEqual(
             Path(item.destination).name,
-            "20260314-093241_iPhone14Pro_LivePhoto-1920x1440-29.63FPS-HEVC_6660.MOV",
+            "20260314-173240_iPhone14Pro_LivePhoto-1920x1440-29.63FPS-HEVC_6660.MOV",
         )
+
+    def test_standalone_video_uses_capture_local_time_across_offsets_and_edits(self):
+        cases = (
+            ("2026:07:04 09:27:01", "2026:07:04 17:27:01+08:00", "20260704-172701"),
+            ("2026:03:06 08:33:00", "2026:03:06 17:33:00+09:00", "20260306-173300"),
+            ("2026:10:24 09:25:35", "2026:10:24 02:25:35-07:00", "20261024-022535"),
+            ("2026:08:01 20:03:47", "2026:08:02 04:03:46+08:00", "20260802-040346"),
+            ("2026:10:24 03:25:35", "2026:10:23 20:25:35-07:00", "20261023-202535"),
+            ("2026:05:03 09:49:46", "2026:05:03 17:44:29+08:00", "20260503-174429"),
+            ("2026:10:30 18:54:11", "2026:10:31 02:54:11.731+08:00", "20261031-025411"),
+        )
+        for create_date, creation_date, expected in cases:
+            with self.subTest(creation_date=creation_date):
+                self.add_media("IMG_7380.MOV", {
+                    "Make": "Apple",
+                    "Model": "iPhone 14 Pro",
+                    "CreateDate": create_date,
+                    "CreationDate": creation_date,
+                })
+                for rule_id in (None, "apple:iphone"):
+                    item = self.build_items(rule_id)["IMG_7380.MOV"]
+                    self.assertEqual(item.status, "ready")
+                    self.assertEqual(
+                        Path(item.destination).name,
+                        f"{expected}_iPhone14Pro_1920x1440-29.63FPS-HEVC_7380.MOV",
+                    )
+                    self.assertEqual(
+                        item.details["required"]["date_source"], "metadata:CreationDate"
+                    )
+
+    def test_video_falls_back_when_creation_date_is_missing_or_unusable(self):
+        for creation_date in (None, "", "invalid"):
+            with self.subTest(creation_date=creation_date):
+                self.add_media("IMG_7380.MOV", {
+                    "Make": "Apple",
+                    "Model": "iPhone 14 Pro",
+                    "CreateDate": "2026:07:04 09:27:01",
+                    "CreationDate": creation_date,
+                })
+                item = self.build_items()["IMG_7380.MOV"]
+                self.assertEqual(item.details["required"]["date"], "20260704-092701")
+                self.assertEqual(item.details["required"]["date_source"], "metadata:CreateDate")
+
+    def test_photo_keeps_original_date_priority(self):
+        self.add_pair(image_updates={"CreationDate": "2026:03:15 01:00:00+08:00"})
+        self.assert_pair_names(self.build_items())
 
     def test_paired_video_destination_is_checked_for_existing_file(self):
         self.add_pair()

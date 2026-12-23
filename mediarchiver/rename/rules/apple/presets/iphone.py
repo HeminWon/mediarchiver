@@ -66,15 +66,20 @@ def build_new_file_name(context: FileMetadataContext, *, live_photo=False):
 
 
 def format_required_date(context: FileMetadataContext):
+    fields = (
+        "SubSecDateTimeOriginal",
+        "DateTimeOriginal",
+        "CreateDate",
+        "DateCreated",
+        "CreationDate",
+    )
+    if context.is_video:
+        # iPhone QuickTime CreationDate preserves capture-local time and its offset;
+        # the integer QuickTime CreateDate commonly contains UTC instead.
+        fields = ("CreationDate", *fields[:-1])
     date, date_source = first_formatted_metadata_date(
         context.exif_metadata,
-        (
-            "SubSecDateTimeOriginal",
-            "DateTimeOriginal",
-            "CreateDate",
-            "DateCreated",
-            "CreationDate",
-        ),
+        fields,
     )
     if date is not None:
         return date, date_source

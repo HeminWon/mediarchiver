@@ -166,6 +166,10 @@ mediarchiver rename --list-rules
 配对文件统一使用照片的拍摄时间、设备名、技术标签和原始编号，只保留各自扩展名，
 并补充 `LivePhoto` 标签。普通同名照片和视频、单独的视频仍按自身元数据命名。
 
+iPhone 视频优先使用 QuickTime `CreationDate` 中的拍摄本地时间，保留日期时间部分，
+不按运行机器的时区转换。该字段不可用时才回退到其他日期字段；`CreateDate` 可能记录 UTC，
+因此仅凭回退值无法保证还原拍摄地时间。照片继续优先使用 `SubSecDateTimeOriginal` 等原始拍摄字段。
+
 ## 归档
 
 Archive 逻辑位于：
