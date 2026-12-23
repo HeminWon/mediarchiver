@@ -13,9 +13,6 @@ class AppleScreenshotDetector(BaseDetector):
             return ()
 
         apple_reasons = apple_source_reasons(metadata)
-        if not apple_reasons:
-            return ()
-
         return ("extension=png", *screenshot_reasons, *apple_reasons)
 
 

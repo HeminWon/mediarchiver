@@ -170,6 +170,11 @@ iPhone 视频优先使用 QuickTime `CreationDate` 中的拍摄本地时间，�
 不按运行机器的时区转换。该字段不可用时才回退到其他日期字段；`CreateDate` 可能记录 UTC，
 因此仅凭回退值无法保证还原拍摄地时间。照片继续优先使用 `SubSecDateTimeOriginal` 等原始拍摄字段。
 
+`apple:screenshot` 按 PNG 和元数据中的 `Screenshot` 标记识别截图（`UserComment`、
+`ImageDescription` 或 `Description`）。Apple 品牌、设备和色彩配置来源信息仅作为补充匹配证据，
+不再是必要条件。有 Apple 来源证据时命名为 `时间_Apple_Screenshot_编号.PNG`，
+没有时命名为 `时间_Screenshot_编号.PNG`。无拍摄日期时仍标记为 `missing_date`。
+
 ## 归档
 
 Archive 逻辑位于：

@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def count_files(root: Path) -> tuple[int, int]:
-    """返回实际文件数和合并后文件数，不跟随符号链接。"""
+    """返回实际文件数和合并后文件数，跳过隐藏文件、隐藏目录和符号链接。"""
     if not root.is_dir():
         raise NotADirectoryError(f"目录不存在或不是目录：{root}")
 
@@ -19,6 +19,8 @@ def count_files(root: Path) -> tuple[int, int]:
         stems = set()
         with os.scandir(directory) as entries:
             for entry in entries:
+                if entry.name.startswith("."):
+                    continue
                 if entry.is_dir(follow_symlinks=False):
                     pending.append(Path(entry.path))
                 elif entry.is_file(follow_symlinks=False):
@@ -41,7 +43,7 @@ def main() -> None:
     print(f"实际文件数：{total}")
     print(f"合并减少数：{total - merged}")
     print(f"合并后文件数：{merged}")
-    print("统计范围：包含隐藏文件；不统计符号链接；仅在同一目录内合并。")
+    print("统计范围：跳过以 . 开头的隐藏文件和隐藏目录；不统计符号链接；仅在同一目录内合并。")
     print("合并规则：去掉最后一个扩展名后名称相同即合并，主文件名区分大小写。")
 
 

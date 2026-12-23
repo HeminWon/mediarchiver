@@ -4,6 +4,7 @@ from mediarchiver.rename.original_id import fallback_original_id
 from mediarchiver.rename.plan import RenamePlanItem
 from mediarchiver.rename.rule_builder import RenameRuleError
 from mediarchiver.rename.rule_builder import build_media_plan_item as build_standard_media_plan_item
+from mediarchiver.rename.rules.apple.detectors.screenshot import apple_source_reasons
 
 DEVICE_UNIT = "Apple"
 TECH_TAGS = "Screenshot"
@@ -35,12 +36,17 @@ def build_media_plan_item(source_dir: str, context: FileMetadataContext) -> Rena
 def build_new_file_name(context: FileMetadataContext):
     date, date_source = format_required_date(context)
     original_id, original_id_source = fallback_original_id(context.file_path)
-    file_name = "_".join([date, DEVICE_UNIT, TECH_TAGS, original_id]) + context.extension
+    has_apple_source = bool(apple_source_reasons(context.exif_metadata or {}))
+    parts = [date]
+    if has_apple_source:
+        parts.append(DEVICE_UNIT)
+    parts.extend([TECH_TAGS, original_id])
+    file_name = "_".join(parts) + context.extension
     return file_name, {
         "required": {
             "date": date,
             "date_source": date_source,
-            "device_unit": DEVICE_UNIT,
+            "device_unit": DEVICE_UNIT if has_apple_source else "Unknown",
             "device_unit_source": "rule",
             "original_id": original_id,
             "original_id_source": original_id_source,
