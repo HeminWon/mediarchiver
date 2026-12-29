@@ -11,6 +11,7 @@ setup:
 
 check:
     uv run --no-sync ruff check mediarchiver
+    uv run --no-sync ruff check .claude/skills/mediarchiver-compare/scripts tests/test_media_compare*.py
 
 test:
     uv run --no-sync python -m unittest discover -s tests -v
