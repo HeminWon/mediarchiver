@@ -343,7 +343,7 @@ def run(args):
         data["source"]["destination_blockers"] = destination_blockers(source, results)
         results = classify(data["source"], data["target"])
         attention = write_reports(paths, data, results)
-        shell = None if args.no_move else write_shell(paths["shell"], source, results)
+        shell = write_shell(paths["shell"], source, results)
         counts = collections.Counter(row["status"] for row in results)
         eligible = sum(row["status"] == "未找到相同副本" and not row["move_blocked"]
                        for row in results)
@@ -390,7 +390,6 @@ def main():
     parser.add_argument("source", type=Path, help="源目录；排除根目录下的 000/")
     parser.add_argument("target", type=Path, help="目标目录；仅检查源到目标")
     parser.add_argument("output", type=Path, nargs="?", help="报告目录；默认创建独立临时目录")
-    parser.add_argument("--no-move", action="store_true", help="仅生成报告，不生成 Shell 脚本")
     args = parser.parse_args()
     try:
         return run(args)
