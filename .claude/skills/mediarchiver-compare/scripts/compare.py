@@ -204,23 +204,16 @@ def report_prefix(source):
     return "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(6))
 
 
-def reserve_artifacts(output, prefix):
-    for batch in range(10000):
-        suffix = "" if batch == 0 else f"_batch{batch:03d}"
-        paths = {key: output / f"{prefix}_{Path(name).stem}{suffix}{Path(name).suffix}"
-                 for key, name in ARTIFACTS.items()}
-        lock = output / f".{prefix}{suffix}.lock"
-        if any(os.path.lexists(path) for path in paths.values()) or os.path.lexists(lock):
-            continue
+def reserve_artifacts(parent, prefix):
+    name = f"{prefix}_{time.strftime('%Y%m%d_%H%M%S')}"
+    for attempt in range(100):
+        output = parent / (name if attempt == 0 else f"{name}_{secrets.token_hex(3)}")
         try:
-            lock.touch(exist_ok=False)
+            output.mkdir()
         except FileExistsError:
             continue
-        if any(os.path.lexists(path) for path in paths.values()):
-            lock.unlink()
-            continue
-        return paths, lock
-    raise ValueError("无法分配新的报告批次")
+        return output, {key: output / filename for key, filename in ARTIFACTS.items()}
+    raise ValueError("无法创建独立报告目录")
 
 
 def write_json(path, data):
@@ -328,17 +321,17 @@ def write_shell(path, root, results):
 
 
 def run(args):
-    source, target, output = prepare_paths(args.source, args.target, args.output)
-    paths, lock = reserve_artifacts(output, report_prefix(source))
+    source, target, parent = prepare_paths(args.source, args.target, args.output)
+    output, paths = reserve_artifacts(parent, report_prefix(source))
     try:
         progress("扫描源目录和目标目录")
-        data = {"source": scan(source, output, source=True), "target": scan(target, output)}
+        data = {"source": scan(source, parent, source=True), "target": scan(target, parent)}
         data["source"]["move_blocked"] = movement_blocker(source, target)
         for side in ("source", "target"):
             hash_files(data[side])
         progress("复查清单并生成报告")
         for side in ("source", "target"):
-            recheck_inventory(data[side], output, source=side == "source")
+            recheck_inventory(data[side], parent, source=side == "source")
         results = classify(data["source"], data["target"])
         data["source"]["destination_blockers"] = destination_blockers(source, results)
         results = classify(data["source"], data["target"])
@@ -381,15 +374,14 @@ def run(args):
                           "artifacts": {key: str(path) for key, path in paths.items()
                                         if path.is_file()}}, ensure_ascii=False))
         return 130
-    finally:
-        lock.unlink()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="源目录；排除根目录下的 000/")
     parser.add_argument("target", type=Path, help="目标目录；仅检查源到目标")
-    parser.add_argument("output", type=Path, nargs="?", help="报告目录；默认创建独立临时目录")
+    parser.add_argument("output", type=Path, nargs="?",
+                        help="输出父目录；默认使用临时目录，每次新建独立报告目录")
     args = parser.parse_args()
     try:
         return run(args)
