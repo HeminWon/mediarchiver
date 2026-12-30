@@ -19,7 +19,7 @@ from pathlib import Path
 COLUMNS = ["状态", "源文件", "目标文件", "源大小MiB", "目标大小MiB", "说明"]
 STATUSES = ["找到相同副本", "未找到相同副本", "无法确定"]
 ARTIFACTS = {
-    "all": "全部对比.csv", "attention": "需关注.csv", "snapshot": "文件与摘要.json",
+    "all": "comparison.csv", "attention": "attention.csv", "snapshot": "snapshot.json",
     "shell": "collect.sh",
 }
 csv.field_size_limit(sys.maxsize)
