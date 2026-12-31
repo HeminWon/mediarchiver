@@ -139,6 +139,7 @@ mediarchiver archive <source> --apply
 ## Notes
 
 - Commands default to preview mode. Files are changed only when `--apply` is passed.
+- Rename and archive report a destination conflict even if the existing symlink points to a missing file.
 - Archive ignores system noise such as `.DS_Store`.
 - Archive moves recognized sidecar files with their paired media file when possible.
 

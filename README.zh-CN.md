@@ -140,6 +140,7 @@ mediarchiver archive <source> --apply
 ## 注意事项
 
 - 命令默认都是预览模式，只有传入 `--apply` 才会修改文件。
+- 重命名和归档时，如果目标路径已有符号链接，即使链接指向的文件不存在，也会报告冲突并保留链接。
 - Archive 会忽略 `.DS_Store` 等系统噪声文件。
 - Archive 会尽量把可识别的 sidecar 文件跟随对应主素材一起移动。
 

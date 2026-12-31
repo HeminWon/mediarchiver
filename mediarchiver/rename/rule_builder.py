@@ -48,7 +48,7 @@ def build_media_plan_item(source_dir: str, context: FileMetadataContext, build_n
             reason="already_named",
             details=details,
         )
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return RenamePlanItem(
             source=context.file_path,
             destination=destination,
