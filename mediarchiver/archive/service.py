@@ -173,7 +173,7 @@ def build_archive_item(source_dir, target_dir, obj, metadata_cache=None, by="qua
         return ArchiveItem(source_path, None, "skipped", reason="invalid_date", date=date)
 
     destination = os.path.join(target_dir, subfolder, obj)
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return ArchiveItem(
             source_path,
             destination,
@@ -229,7 +229,7 @@ def build_sidecar_archive_item(source_dir, target_dir, obj, primary_by_stem):
         )
 
     destination = os.path.join(target_dir, primary.subfolder, obj)
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return ArchiveItem(
             source_path,
             destination,

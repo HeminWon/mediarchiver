@@ -111,7 +111,7 @@ def sidecar_destination_item(source_path: Path, primary_destination: str, detail
             reason="already_named",
             details=details,
         )
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return RenamePlanItem(
             source=file_path,
             destination=destination,

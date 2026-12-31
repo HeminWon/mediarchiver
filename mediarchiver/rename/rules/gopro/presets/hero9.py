@@ -91,7 +91,7 @@ def build_thm_plan_item(
             reason="already_named",
             details=details,
         )
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return RenamePlanItem(
             source=file_path,
             destination=destination,

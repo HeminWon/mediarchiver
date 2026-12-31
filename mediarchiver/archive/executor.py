@@ -10,7 +10,7 @@ def apply_archive_item(item):
     destination = item.destination
     if destination is None:
         return replace(item, status="skipped", reason="missing_destination")
-    if os.path.exists(destination):
+    if os.path.lexists(destination):
         return replace(item, status="conflict", reason="destination_exists")
 
     try:

@@ -300,7 +300,7 @@ def apply_rename_plan(plan, dry_run=False, report_dir=None):
                 )
                 continue
 
-            if os.path.exists(item.destination):
+            if os.path.lexists(item.destination):
                 report_logger.record(
                     "rename",
                     item.source,
